@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Black Death & Peasants' Revolt — Study Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f4ef;
+    --surface: #ffffff;
+    --surface2: #f0ece5;
+    --border: #e0d9cf;
+    --text: #1a1512;
+    --text2: #6b5f52;
+    --text3: #a0927f;
+    --accent: #8b2635;
+    --accent-light: #f5e8ea;
+    --accent2: #2c5f4a;
+    --accent2-light: #e4f0eb;
+    --amber: #7a4f1d;
+    --amber-light: #fdf0dc;
+    --blue: #1d3f6e;
+    --blue-light: #e5edf8;
+    --purple: #4a2a6e;
+    --purple-light: #ede8f7;
+    --teal: #1a5f5f;
+    --teal-light: #e2f2f2;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.25rem;
+  }
+  header p {
+    font-size: 0.9rem;
+    opacity: 0.75;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* TABS */
+  .tab-bar {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .tab {
+    flex: 1;
+    padding: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .tab:hover:not(.active) { background: var(--surface2); }
+
+  /* SECTIONS */
+  .section { display: none; padding: 1.5rem; max-width: 720px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* FILTER CHIPS */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  .chip {
+    font-size: 0.78rem;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .chip.active, .chip:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* FLASHCARD */
+  .card-wrapper { perspective: 1200px; width: 100%; height: 240px; margin-bottom: 1rem; cursor: pointer; }
+  @media (min-width: 500px) { .card-wrapper { height: 220px; } }
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+    transform-style: preserve-3d;
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .card-front { background: var(--surface); }
+  .card-back { background: var(--surface2); transform: rotateY(180deg); }
+  .card-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    margin-bottom: 0.75rem;
+  }
+  .card-tag {
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 0.75rem;
+    display: inline-block;
+  }
+  .card-q { font-size: 1.15rem; font-weight: 500; color: var(--text); line-height: 1.45; }
+  .card-a { font-size: 1rem; color: var(--text); line-height: 1.5; }
+  .card-flip-hint { font-size: 0.75rem; color: var(--text3); margin-top: 0.75rem; }
+
+  .card-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+  .ctrl-btn {
+    padding: 8px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { background: var(--surface2); border-color: var(--text3); }
+  .card-counter { font-size: 0.85rem; color: var(--text2); min-width: 60px; text-align: center; }
+  .shuffle-btn {
+    display: block;
+    margin: 0 auto;
+    padding: 7px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .shuffle-btn:hover { background: var(--surface2); }
+
+  /* Category colours */
+  .cat-origins { background: var(--amber-light); color: var(--amber); }
+  .cat-beliefs { background: var(--purple-light); color: var(--purple); }
+  .cat-symptoms { background: var(--accent-light); color: var(--accent); }
+  .cat-treatments { background: var(--blue-light); color: var(--blue); }
+  .cat-consequences { background: var(--accent2-light); color: var(--accent2); }
+  .cat-revolt { background: var(--teal-light); color: var(--teal); }
+  .cat-vocab { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+
+  /* QUIZ */
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .q-num { font-size: 0.82rem; color: var(--text3); }
+  .score-badge {
+    font-size: 0.85rem;
+    font-weight: 500;
+    background: var(--accent-light);
+    color: var(--accent);
+    padding: 4px 14px;
+    border-radius: 20px;
+  }
+  .quiz-q {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+  }
+  .quiz-opts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.25rem; }
+  .opt-btn {
+    padding: 13px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    line-height: 1.4;
+    transition: all 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { background: var(--surface2); border-color: var(--text3); }
+  .opt-btn.correct { background: var(--accent2-light); border-color: var(--accent2); color: var(--accent2); font-weight: 500; }
+  .opt-btn.wrong { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  .opt-btn:disabled { cursor: default; }
+
+  .feedback {
+    font-size: 0.9rem;
+    padding: 13px 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback.correct { background: var(--accent2-light); color: var(--accent2); border-left: 3px solid var(--accent2); }
+  .feedback.wrong { background: var(--accent-light); color: var(--accent); border-left: 3px solid var(--accent); }
+
+  .next-btn {
+    padding: 11px 28px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: none;
+    transition: opacity 0.15s;
+  }
+  .next-btn:hover { opacity: 0.88; }
+
+  /* RESULTS */
+  .results-box {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .results-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .results-label { font-size: 1rem; color: var(--text2); margin-bottom: 1rem; }
+  .results-msg { font-size: 1rem; color: var(--text); margin-bottom: 1.5rem; max-width: 360px; margin-left: auto; margin-right: auto; }
+  .restart-btn {
+    padding: 11px 28px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .restart-btn:hover { opacity: 0.88; }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 0.78rem;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚔️ Black Death &amp; Peasants' Revolt</h1>
+  <p>Year 7 Revision — Flashcards &amp; Quiz</p>
+</header>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="switchTab('flashcards', this)">🃏 Flashcards</button>
+  <button class="tab" onclick="switchTab('quiz', this)">📝 Quiz</button>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="flashcards" class="section active">
+  <div class="filter-row" id="filter-row">
+    <button class="chip active" onclick="filterCards('all', this)">All (30)</button>
+    <button class="chip" onclick="filterCards('origins', this)">Origins</button>
+    <button class="chip" onclick="filterCards('beliefs', this)">Beliefs</button>
+    <button class="chip" onclick="filterCards('symptoms', this)">Symptoms</button>
+    <button class="chip" onclick="filterCards('treatments', this)">Treatments</button>
+    <button class="chip" onclick="filterCards('consequences', this)">Consequences</button>
+    <button class="chip" onclick="filterCards('revolt', this)">Revolt</button>
+    <button class="chip" onclick="filterCards('vocab', this)">Vocabulary</button>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="fc-progress" style="width:3.3%"></div></div>
+
+  <div class="card-wrapper" onclick="flipCard()">
+    <div class="card-inner" id="card-inner">
+      <div class="card-face card-front">
+        <div class="card-label">tap to reveal answer</div>
+        <div id="card-cat" class="card-tag"></div>
+        <div class="card-q" id="card-q"></div>
+        <div class="card-flip-hint">👆 tap card</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-label">answer</div>
+        <div class="card-a" id="card-a"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-controls">
+    <button class="ctrl-btn" onclick="prevCard()">← Prev</button>
+    <span class="card-counter" id="fc-counter">1 / 30</span>
+    <button class="ctrl-btn" onclick="nextCard()">Next →</button>
+  </div>
+  <button class="shuffle-btn" onclick="shuffleCards()">🔀 Shuffle cards</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="section">
+  <div id="quiz-body">
+    <div class="quiz-meta">
+      <span class="q-num" id="q-num">Question 1 of 20</span>
+      <span class="score-badge" id="score-badge">Score: 0</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="quiz-progress" style="width:0%"></div></div>
+    <div class="quiz-q" id="quiz-q"></div>
+    <div class="quiz-opts" id="quiz-opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next question →</button>
+  </div>
+  <div id="quiz-results" style="display:none">
+    <div class="results-box">
+      <div class="results-score" id="r-score"></div>
+      <div class="results-label" id="r-label"></div>
+      <div class="results-msg" id="r-msg"></div>
+      <button class="restart-btn" onclick="startQuiz()">🔄 Try again</button>
+    </div>
+  </div>
+</div>
+
+<footer>Year 7 History · Black Death &amp; Peasants' Revolt Revision Tool</footer>
+
+<script>
+const catLabel = { origins:'Origins', beliefs:'Medieval beliefs', symptoms:'Symptoms', treatments:'Treatments & prevention', consequences:'Consequences', revolt:"Peasants' Revolt", vocab:'Key vocabulary' };
+const catClass = { origins:'cat-origins', beliefs:'cat-beliefs', symptoms:'cat-symptoms', treatments:'cat-treatments', consequences:'cat-consequences', revolt:'cat-revolt', vocab:'cat-vocab' };
+
+const allCards = [
+  { q:"What was the Black Death?", a:"A deadly plague pandemic that spread across Europe between 1348 and 1353, killing millions of people.", cat:"origins" },
+  { q:"What bacteria caused the Black Death?", a:"Yersinia pestis — scientists found its DNA in skeletons buried between 1338 and 1339.", cat:"origins" },
+  { q:"Where did the Black Death begin?", a:"Near Lake Issyk Kul in Central Asia, close to the Silk Road trade routes.", cat:"origins" },
+  { q:"How did the Silk Road help spread the Black Death?", a:"Traders travelled long distances carrying infected fleas and rats, spreading the disease from Central Asia across the world.", cat:"origins" },
+  { q:"Why were ships important in spreading the plague?", a:"Rats carrying infected fleas lived on ships travelling to Europe, bringing the disease into busy ports.", cat:"origins" },
+  { q:"Why was medieval Europe vulnerable to the plague?", a:"Streets were full of rubbish and sewage, rats were very common, people had poor hygiene, and doctors didn't understand germs.", cat:"origins" },
+  { q:"What is the miasma theory?", a:"The belief that bad smells and poisonous air caused disease — a common explanation in medieval times.", cat:"beliefs" },
+  { q:"What were the Four Humours?", a:"Blood, phlegm, yellow bile, and black bile — medieval doctors believed illness happened when these became unbalanced.", cat:"beliefs" },
+  { q:"Why did many medieval people believe the plague was God's punishment?", a:"They had no understanding of bacteria and believed God sent plague because people had sinned.", cat:"beliefs" },
+  { q:"What role did astrology play in explaining the plague?", a:"Some people believed the positions of planets and stars caused disease.", cat:"beliefs" },
+  { q:"What were buboes?", a:"Large, painful swellings on the skin (often on the neck, armpits or groin) — the main symptom of bubonic plague.", cat:"symptoms" },
+  { q:"Name three symptoms of bubonic plague.", a:"Buboes, high fever, vomiting, headaches, tiredness, and black patches on skin.", cat:"symptoms" },
+  { q:"How quickly did most bubonic plague victims die?", a:"Within 3–7 days of showing symptoms.", cat:"symptoms" },
+  { q:"How was pneumonic plague different from bubonic plague?", a:"Pneumonic plague spread through the air (coughing), affected the lungs, and was even more deadly — killing within 1–3 days.", cat:"symptoms" },
+  { q:"What was bloodletting and why was it used?", a:"Cutting a patient to drain blood, believing it would rebalance the four humours and remove disease.", cat:"treatments" },
+  { q:"Give two examples of treatment methods used against the Black Death.", a:"Bloodletting, herbal remedies, prayer, sweet-smelling flowers to fight bad air, flagellation (self-punishment).", cat:"treatments" },
+  { q:"Why did medieval treatments for the Black Death fail?", a:"Doctors had no understanding of bacteria or germs, and there was no actual cure for the plague.", cat:"treatments" },
+  { q:"What was quarantine and how long did it last?", a:"Keeping people isolated to stop disease spreading — ships were held at sea for 40 days before entering ports.", cat:"treatments" },
+  { q:"Give two prevention methods used against the Black Death.", a:"Quarantine of ships, isolating sick people, wealthy people leaving cities, burning fires or herbs to 'clean' the air.", cat:"treatments" },
+  { q:"What happened to wages after the Black Death and why?", a:"Wages rose because so many workers died, giving survivors more bargaining power to demand higher pay.", cat:"consequences" },
+  { q:"How did the Black Death affect the feudal system?", a:"It weakened feudalism — peasants gained more bargaining power and slowly gained more freedom over time.", cat:"consequences" },
+  { q:"What was the Great Plague of 1665?", a:"A major outbreak of plague in London — around 68,596 deaths were officially recorded, though the true figure was probably over 100,000.", cat:"consequences" },
+  { q:"What were Bills of Mortality?", a:"Weekly records tracking causes of death, number of deaths, and areas affected — used by historians to understand how serious the plague was.", cat:"consequences" },
+  { q:"What caused the Peasants' Revolt of 1381?", a:"Poll Tax (same rate for rich and poor), Statute of Labourers (froze wages), and resentment of the feudal system and serfdom.", cat:"revolt" },
+  { q:"What was the Poll Tax?", a:"A tax where everyone paid the same flat amount regardless of wealth — peasants felt this was deeply unfair.", cat:"revolt" },
+  { q:"What was the Statute of Labourers (1351)?", a:"A law ordering wages to return to pre-Black Death levels, preventing peasants from benefiting from the labour shortage.", cat:"revolt" },
+  { q:"Who was Wat Tyler?", a:"The leader of the Peasants' Revolt of 1381, killed at the Smithfield meeting by the Mayor of London.", cat:"revolt" },
+  { q:"Did the Peasants' Revolt succeed?", a:"Short-term: No — all promises were broken, rebels were punished, serfdom continued. Long-term: it showed ordinary people could challenge authority and helped weaken feudalism.", cat:"revolt" },
+  { q:"What is a primary source?", a:"A source created at the time of the event — e.g. letters, diaries, government records, or paintings from the period.", cat:"vocab" },
+  { q:"What does 'serfdom' mean?", a:"A system where peasants were bound to a lord's land and had very little freedom to move or make decisions.", cat:"vocab" },
+];
+
+let filteredCards = [...allCards];
+let cardIdx = 0;
+let isFlipped = false;
+
+function showCard() {
+  const c = filteredCards[cardIdx];
+  document.getElementById('card-q').textContent = c.q;
+  document.getElementById('card-a').textContent = c.a;
+  const tag = document.getElementById('card-cat');
+  tag.textContent = catLabel[c.cat] || c.cat;
+  tag.className = 'card-tag ' + (catClass[c.cat] || '');
+  document.getElementById('fc-counter').textContent = (cardIdx+1) + ' / ' + filteredCards.length;
+  const pct = ((cardIdx+1)/filteredCards.length*100).toFixed(1);
+  document.getElementById('fc-progress').style.width = pct + '%';
+  if (isFlipped) { document.getElementById('card-inner').classList.remove('flipped'); isFlipped = false; }
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('card-inner').classList.toggle('flipped', isFlipped);
+}
+
+function nextCard() { cardIdx = (cardIdx+1) % filteredCards.length; showCard(); }
+function prevCard() { cardIdx = (cardIdx-1+filteredCards.length) % filteredCards.length; showCard(); }
+
+function shuffleCards() {
+  for (let i = filteredCards.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+  }
+  cardIdx = 0; showCard();
+}
+
+function filterCards(cat, btn) {
+  document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filteredCards = cat === 'all' ? [...allCards] : allCards.filter(c => c.cat === cat);
+  cardIdx = 0; showCard();
+}
+
+showCard();
+
+// QUIZ
+const quizQuestions = [
+  { q:"What bacteria caused the Black Death?", opts:["Streptococcus pestis","Yersinia pestis","Bubonicus vulgaris","Rattus bacillus"], ans:1, explain:"Yersinia pestis is the bacterium responsible — scientists found its DNA in skeletons from 1338–1339 near Lake Issyk Kul." },
+  { q:"Where did the Black Death begin?", opts:["The port of Genoa, Italy","Near Lake Issyk Kul in Central Asia","In London's overcrowded streets","On a ship in the Black Sea"], ans:1, explain:"Modern research shows it began near Lake Issyk Kul, close to the Silk Road trade routes in Central Asia." },
+  { q:"How long did ships have to wait in quarantine before entering ports?", opts:["10 days","20 days","40 days","60 days"], ans:2, explain:"Ships were kept at sea for 40 days — this is the origin of the word 'quarantine' (from Italian 'quarantina' meaning forty)." },
+  { q:"What was the main symptom of bubonic plague?", opts:["Coughing up blood","Buboes (large painful swellings)","Complete loss of sight","A rash only on the arms"], ans:1, explain:"Buboes — large, painful swellings on the neck, armpits, or groin — were the defining symptom of bubonic plague." },
+  { q:"How quickly did most victims of bubonic plague die?", opts:["Within 12 hours","Within 1–3 days","Within 3–7 days","Within 2–3 weeks"], ans:2, explain:"Most victims died within 3–7 days. Pneumonic plague (affecting the lungs) was even faster, killing in 1–3 days." },
+  { q:"What was bloodletting intended to do?", opts:["Kill the bacteria in the blood","Rebalance the four humours","Release evil spirits from the body","Lower fever by cooling the body"], ans:1, explain:"Doctors believed bloodletting would rebalance the humours — blood, phlegm, yellow bile, and black bile — and cure illness." },
+  { q:"What is the miasma theory?", opts:["Disease is spread by rats and fleas","Illness is caused by bad smells or poisonous air","Planets control human health","God punishes sin with plague"], ans:1, explain:"Miasma theory held that foul-smelling air caused disease — this is why people burned herbs and carried sweet flowers as 'protection'." },
+  { q:"What happened to wages after the Black Death?", opts:["They fell because fewer workers were needed","They stayed the same under the Statute of Labourers","They rose because surviving workers had more bargaining power","Wages were abolished entirely by the government"], ans:2, explain:"With so many workers dead, survivors could demand higher pay — which is why landowners pushed for the Statute of Labourers in 1351." },
+  { q:"What did the Statute of Labourers (1351) do?", opts:["Banned peasants from owning land","Ordered wages to return to pre-Black Death levels","Created quarantine rules for returning travellers","Required all towns to have a trained doctor"], ans:1, explain:"Landowners pressured the government to freeze wages at pre-plague levels, preventing peasants from benefiting from the labour shortage." },
+  { q:"What was the Poll Tax?", opts:["A tax on land ownership","A flat tax where everyone paid the same regardless of wealth","A tax on trade goods coming into England","A tax paid only by nobles to fund the army"], ans:1, explain:"The Poll Tax charged the same flat rate to all — rich and poor alike — which peasants saw as deeply unjust." },
+  { q:"Who led the Peasants' Revolt of 1381?", opts:["Simon Sudbury","King Richard II","Wat Tyler","Robert Hales"], ans:2, explain:"Wat Tyler led the Peasants' Revolt and confronted King Richard II at the Smithfield meeting, where he was killed." },
+  { q:"How old was King Richard II during the Peasants' Revolt?", opts:["10 years old","14 years old","18 years old","21 years old"], ans:1, explain:"Richard II was just 14 years old in 1381 when he faced the Peasants' Revolt — he personally rode out to meet the rebels." },
+  { q:"What happened to Richard II's promises after the revolt?", opts:["He kept them all faithfully","He kept some but broke others","He broke all of them — serfdom continued","Parliament forced him to honour every promise"], ans:2, explain:"Once the peasants left London, Richard broke all his promises — serfdom continued, rebels were punished, and nothing changed." },
+  { q:"What is a primary source?", opts:["A source written by an expert historian","A source created at the time of the event","The most important source in a collection","A source that has been independently fact-checked"], ans:1, explain:"Primary sources are created at the time — such as diaries, letters, government records, and paintings from the period being studied." },
+  { q:"How many deaths were officially recorded in the Great Plague of 1665?", opts:["Around 12,000","Around 38,000","Around 68,596","Around 200,000"], ans:2, explain:"68,596 deaths were officially recorded in London, though historians believe the true figure exceeded 100,000 as many went unrecorded." },
+  { q:"Which type of plague attacked the lungs?", opts:["Bubonic plague","Septicaemic plague","Pneumonic plague","Typhonic plague"], ans:2, explain:"Pneumonic plague attacked the lungs — hence the memory trick: Pneumonic = Pneumonia/lungs. It spread through coughing and the air." },
+  { q:"What were Bills of Mortality?", opts:["Legal sentences for plague spreaders","Weekly records tracking deaths, causes, and areas affected","Lists of medicines approved by physicians","Government orders to lock up infected households"], ans:1, explain:"Bills of Mortality were weekly records — historians use them to understand how serious and widespread the plague was across London." },
+  { q:"What does serfdom mean?", opts:["A tax paid by peasants to the Church","Peasants being bound to a lord's land with little freedom","Military service owed to the king each year","A religious ceremony held for the dead"], ans:1, explain:"Under serfdom, peasants (serfs) were bound to land owned by nobles and could not leave or make decisions without permission." },
+  { q:"Who was killed when the Tower of London was stormed during the revolt?", opts:["Wat Tyler and the Mayor of London","Simon Sudbury and Robert Hales","King Richard II's mother and chief advisor","The Sheriff of London and his deputy"], ans:1, explain:"Peasants stormed the Tower and killed Simon Sudbury (Archbishop of Canterbury) and Robert Hales (Lord Treasurer)." },
+  { q:"What was a positive long-term outcome of the Peasants' Revolt?", opts:["Serfdom was immediately abolished","Peasants received free land from the king","It showed ordinary people could challenge authority and helped weaken feudalism","New laws gave peasants equal legal rights to nobles"], ans:2, explain:"Though it failed short-term, the revolt showed ordinary people could challenge those in power, contributing to feudalism's gradual decline over the following century." },
+];
+
+let quizIdx = 0;
+let score = 0;
+let answered = false;
+let shuffledQ = [];
+
+function startQuiz() {
+  shuffledQ = [...quizQuestions].sort(() => Math.random()-0.5);
+  quizIdx = 0; score = 0; answered = false;
+  document.getElementById('quiz-results').style.display = 'none';
+  document.getElementById('quiz-body').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = shuffledQ[quizIdx];
+  answered = false;
+  document.getElementById('q-num').textContent = 'Question ' + (quizIdx+1) + ' of ' + shuffledQ.length;
+  document.getElementById('score-badge').textContent = 'Score: ' + score;
+  document.getElementById('quiz-progress').style.width = Math.round((quizIdx/shuffledQ.length)*100) + '%';
+  document.getElementById('quiz-q').textContent = q.q;
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  const opts = document.getElementById('quiz-opts');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = o;
+    btn.onclick = () => selectAnswer(i, q.ans, q.explain);
+    opts.appendChild(btn);
+  });
+}
+
+function selectAnswer(chosen, correct, explain) {
+  if (answered) return;
+  answered = true;
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+    else if (i === chosen) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('feedback');
+  if (chosen === correct) {
+    score++;
+    fb.className = 'feedback correct';
+    fb.textContent = '✓ Correct! ' + explain;
+  } else {
+    fb.className = 'feedback wrong';
+    fb.textContent = '✗ Not quite. ' + explain;
+  }
+  fb.style.display = 'block';
+  document.getElementById('score-badge').textContent = 'Score: ' + score;
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  quizIdx++;
+  if (quizIdx >= shuffledQ.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-body').style.display = 'none';
+  document.getElementById('quiz-results').style.display = 'block';
+  const pct = Math.round(score/shuffledQ.length*100);
+  document.getElementById('r-score').textContent = score + '/' + shuffledQ.length;
+  document.getElementById('r-label').textContent = pct + '% correct';
+  let msg = '';
+  if (pct >= 90) msg = '🏆 Outstanding! You know this topic inside out. Excellent revision!';
+  else if (pct >= 70) msg = '👍 Great work! A little more revision and you\'ll have it all locked in.';
+  else if (pct >= 50) msg = '📖 Good effort — use the flashcards to revisit the tricky ones, then try again.';
+  else msg = '💪 Keep going! Work through all the flashcards first, then try the quiz again.';
+  document.getElementById('r-msg').textContent = msg;
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'quiz') startQuiz();
+}
+</script>
+</body>
+</html>
